@@ -34,6 +34,9 @@ public class ImportarServlet extends HttpServlet {
      protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        String tipo_arquivo = request.getParameter("tipo-arquivo");
+
+                
          if (!ServletFileUpload.isMultipartContent(request)) {
             request.setAttribute("mensagem", "Requisição inválida.");
             request.getRequestDispatcher("importar-arquivo.jsp").forward(request, response);
@@ -70,10 +73,15 @@ public class ImportarServlet extends HttpServlet {
 
             //PdfUtil.gerarPdf(conteudo);
 
+            
+            if("pdf".equals(tipo_arquivo)){
             byte[] pdf = PdfUtil.gerarPdfMemoria(conteudo);
-
             request.getSession().setAttribute("pdfGerado", pdf);
-            request.setAttribute("mensagemRetorno", "Arquivo importado com sucesso.");
+                request.setAttribute("mensagemRetorno", "Arquivo importado com sucesso.PDF");
+            }else{
+                
+                request.setAttribute("mensagemRetorno", "Arquivo importado com sucesso.EXCEL");    
+            }
             request.setAttribute("conteudo", conteudoArquivo.toString());
 
         } catch (Exception e) {

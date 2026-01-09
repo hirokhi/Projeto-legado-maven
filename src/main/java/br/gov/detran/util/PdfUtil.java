@@ -4,6 +4,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 
+import org.apache.poi.ss.usermodel.Color;
+
 import com.lowagie.text.Cell;
 import com.lowagie.text.Document;
 import com.lowagie.text.Font;
@@ -69,10 +71,12 @@ public class PdfUtil {
 
         Paragraph titulo = new Paragraph("DETRAN-DF\nDepartamento de Trânsito do Distrito Federal\nBrasília - DF",fonteTitulo);
         titulo.setAlignment(Element.ALIGN_LEFT);
+        
 
         PdfPTable cabecalho = new PdfPTable(2);
         cabecalho.setWidthPercentage(100);
         cabecalho.setWidths(new int[]{1, 4});
+        //cabecalho.set
 
         PdfPCell cellLogo = new PdfPCell(logo);
         cellLogo.setBorder(Rectangle.NO_BORDER);
@@ -80,6 +84,7 @@ public class PdfUtil {
         PdfPCell cellTexto = new PdfPCell();
         cellTexto.addElement(titulo);
         cellTexto.setBorder(Rectangle.NO_BORDER);
+       // cellTexto.setBackgroundColor(Color);
 
         cabecalho.addCell(cellLogo);
         cabecalho.addCell(cellTexto);

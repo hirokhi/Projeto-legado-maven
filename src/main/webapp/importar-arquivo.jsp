@@ -16,9 +16,15 @@
 
     <h2>Importar Arquivo</h2>
 
+
+
+
     <form action="importar-arquivo" method="post" enctype="multipart/form-data">
     <input type="file" name="arquivo" accept=".txt" />
     <br/><br/>
+    <input type="radio" name="tipo-arquivo" value="pdf" checked> PDF<br>
+    <input type="radio" name="tipo-arquivo" value="excel"> Excel<br>
+
     <input type="submit" value="Enviar" />
     </form>
 

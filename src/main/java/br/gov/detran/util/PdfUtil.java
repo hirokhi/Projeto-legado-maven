@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -51,76 +52,9 @@ public class PdfUtil {
     }
 
     // ====== PDF EM MEMÓRIA (download no navegador) ======
-public static byte[] gerarPdfMemoria(StringBuffer conteudo) throws Exception {
+public static byte[] gerarPdfMemoria(ArrayList<ClinicaPagCNHSocialDTO>  listaClinicas) throws Exception {
 
-    ArrayList<ClinicaPagCNHSocialDTO> listaClinicas = new ArrayList<ClinicaPagCNHSocialDTO>();
-    //criar objetos preenchidos e testar com objetos
-    ClinicaPagCNHSocialDTO clinica1 = new ClinicaPagCNHSocialDTO();
-
-    clinica1.setNome("Capital Clinica");
-    clinica1.setCnpj("54226651000123");
     
-    RenachPessoasCNHSocial renach1 = new RenachPessoasCNHSocial();
-    renach1.setRenach("DF783659075");
-    renach1.setNome("Matheus Medeiros de Sousa");
-    renach1.setEdicao("3");
-    clinica1.addRenachPessoa("DF783659075", renach1);
-
-    ServicoPrestCNHSocial servico1 = new ServicoPrestCNHSocial();
-    servico1.setNomeServico("Medico");
-    servico1.setValorUnitario("231,00");
-    servico1.setValorTotal("231,00");
-    servico1.setQuantidade("1");
-    clinica1.retornaListaRenachPessoas().get("DF783659075").addServico(servico1);
-
-    ServicoPrestCNHSocial servico2 = new ServicoPrestCNHSocial();
-    servico2.setNomeServico("Psico");
-    servico2.setValorUnitario("256,00");
-    servico2.setValorTotal("256,00");
-    servico2.setQuantidade("1");
-    clinica1.retornaListaRenachPessoas().get("DF783659075").addServico(servico2);
-
-    listaClinicas.add(clinica1);
-    
-    ClinicaPagCNHSocialDTO clinica2 = new ClinicaPagCNHSocialDTO();
-
-    clinica2.setNome("Clinica Medica Psica Habilita Mais");
-    clinica2.setCnpj("58999068000106");
-    
-    RenachPessoasCNHSocial renach2 = new RenachPessoasCNHSocial();
-    renach2.setRenach("DF783599269");
-    renach2.setNome("Juliana Emilia da Rocha Silva Souza");
-    renach2.setEdicao("3");
-    clinica2.addRenachPessoa("DF783599269", renach2);
-
-    ServicoPrestCNHSocial servico3 = new ServicoPrestCNHSocial();
-    servico3.setNomeServico("Medico");
-    servico3.setValorUnitario("231,00");
-    servico3.setValorTotal("231,00");
-    servico3.setQuantidade("1");
-    clinica2.retornaListaRenachPessoas().get("DF783599269").addServico(servico3);
-
-    ServicoPrestCNHSocial servico4 = new ServicoPrestCNHSocial();
-    servico4.setNomeServico("Psico");
-    servico4.setValorUnitario("256,00");
-    servico4.setValorTotal("256,00");
-    servico4.setQuantidade("1");
-    clinica2.retornaListaRenachPessoas().get("DF783599269").addServico(servico4);
-    
-    RenachPessoasCNHSocial renach3 = new RenachPessoasCNHSocial();
-    renach3.setRenach("DF783598203");
-    renach3.setNome("Simone Souza da Silva Cunha");
-    renach3.setEdicao("3");
-    clinica2.addRenachPessoa("DF783598203", renach3);
-
-    ServicoPrestCNHSocial servico5 = new ServicoPrestCNHSocial();
-    servico5.setNomeServico("Medico");
-    servico5.setValorUnitario("231,00");
-    servico5.setValorTotal("231,00");
-    servico5.setQuantidade("1");
-    clinica2.retornaListaRenachPessoas().get("DF783598203").addServico(servico5);    
-
-    listaClinicas.add(clinica2);
 
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
@@ -163,7 +97,11 @@ public static byte[] gerarPdfMemoria(StringBuffer conteudo) throws Exception {
     LineSeparator line = new LineSeparator();
     document.add(line);
     document.add(new Paragraph(" "));
-    
+    Double valorTotalMedico = 0.0;
+    int quantTotalMedico = 0;
+    Double valorTotalPsico = 0.0;
+    int quantTotalPsico = 0;
+
     // dados
     for(int i = 0; i < listaClinicas.size(); i++) {
         
@@ -221,6 +159,14 @@ public static byte[] gerarPdfMemoria(StringBuffer conteudo) throws Exception {
                 tabelaServico.addCell(criarCelula("R$ " + servico.getValorTotal(),fonteHeaderServico));
                 document.add(tabelaServico);
 
+                if("Medico".equals(servico.getNomeServico())){
+                    quantTotalMedico += Integer.valueOf(servico.getQuantidade().replace(".","").replace(",", "."));
+                    valorTotalMedico += Double.valueOf(servico.getValorTotal().replace(".","").replace(",", "."));
+                }
+                if("Psico".equals(servico.getNomeServico())){
+                    quantTotalPsico += Integer.valueOf(servico.getQuantidade().replace(".","").replace(",", "."));
+                    valorTotalPsico += Double.valueOf(servico.getValorTotal().replace(".","").replace(",", "."));
+                }
                 PdfPTable tabelaRenach = new PdfPTable(3);
                 tabelaRenach.setWidthPercentage(100);
                 tabelaRenach.setWidths(new int[]{2,2,2});
@@ -243,7 +189,29 @@ public static byte[] gerarPdfMemoria(StringBuffer conteudo) throws Exception {
             LineSeparator lineSeparator = new LineSeparator();
             document.add(lineSeparator);
            // document.add(new Paragraph(" "));
-    }
+    }// fim do for da lista clinicas
+
+        Font fonteHeaderTotalizador = new Font(Font.HELVETICA,10,Font.NORMAL);
+        Font fonteBodyTotalizador = new Font(Font.HELVETICA,10);
+        PdfPTable tabelaTotalizador = new PdfPTable(3);
+        tabelaTotalizador.setWidthPercentage(100);
+        tabelaTotalizador.setWidths(new int[]{2,2,2});
+        tabelaTotalizador.addCell(criarCelulaSemBorda("", fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("Totalizador Quantidade Medico:",fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda( "R$ " + quantTotalMedico,fonteHeaderTotalizador ));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("", fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("Totalizador Valor Medico:",fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("R$ " + valorTotalMedico,fonteHeaderTotalizador ));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("", fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("Totalizador Quantidade Psico:",fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("R$ " + quantTotalPsico,fonteBodyTotalizador) );
+        tabelaTotalizador.addCell(criarCelulaSemBorda("", fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("Totalizador Valor Psico:",fonteBodyTotalizador));
+        tabelaTotalizador.addCell(criarCelulaSemBorda("R$ " + valorTotalPsico,fonteHeaderTotalizador ));
+        document.add(tabelaTotalizador);
+        
+
+
     
     document.close();
     return baos.toByteArray();
@@ -285,6 +253,15 @@ public static byte[] gerarPdfMemoria(StringBuffer conteudo) throws Exception {
         PdfPCell cell = new PdfPCell(new Phrase(texto, fonte));
         Color cinzaEscuro60 = new Color(180, 180, 180);
         //cell.setBorder(Rectangle.BOX);
+        cell.setPadding(5);
+        cell.setBackgroundColor(cinzaEscuro60);
+        return cell;
+    }
+
+    private static PdfPCell criarCelulaSemBorda(String texto, Font fonte) {
+        PdfPCell cell = new PdfPCell(new Phrase(texto, fonte));
+        Color cinzaEscuro60 = new Color(180, 180, 180);
+        cell.setBorder(Rectangle.NO_BORDER);
         cell.setPadding(5);
         cell.setBackgroundColor(cinzaEscuro60);
         return cell;

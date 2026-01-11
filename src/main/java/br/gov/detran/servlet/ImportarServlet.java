@@ -6,16 +6,20 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.List;
 
+import java.util.ArrayList;
 import javax.servlet.ServletException;
 import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import br.gov.detran.model.ClinicaPagCNHSocialDTO;
+
 import org.apache.commons.fileupload.FileItem;
 import org.apache.commons.fileupload.disk.DiskFileItemFactory;
 import org.apache.commons.fileupload.servlet.ServletFileUpload;
 
+import br.gov.detran.util.GeraClinicas;
 import br.gov.detran.util.PdfUtil;
 
 public class ImportarServlet extends HttpServlet {
@@ -69,8 +73,9 @@ public class ImportarServlet extends HttpServlet {
 
 
             //PdfUtil.gerarPdf(conteudo);
-
-            byte[] pdf = PdfUtil.gerarPdfMemoria(conteudo);
+            GeraClinicas gera = new GeraClinicas();
+            ArrayList<ClinicaPagCNHSocialDTO>  listaClinicas = gera.geraListaClinicas();
+            byte[] pdf = PdfUtil.gerarPdfMemoria(listaClinicas);
 
             request.getSession().setAttribute("pdfGerado", pdf);
             request.setAttribute("mensagemRetorno", "Arquivo importado com sucesso.");

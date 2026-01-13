@@ -189,7 +189,7 @@ public static byte[] gerarPdfMemoria(ArrayList<ClinicaPagCNHSocialDTO>  listaCli
             LineSeparator lineSeparator = new LineSeparator();
             document.add(lineSeparator);
            // document.add(new Paragraph(" "));
-    }// fim do for da lista clinicas
+    
 
         Font fonteHeaderTotalizador = new Font(Font.HELVETICA,10,Font.NORMAL);
         Font fonteBodyTotalizador = new Font(Font.HELVETICA,10);
@@ -210,7 +210,7 @@ public static byte[] gerarPdfMemoria(ArrayList<ClinicaPagCNHSocialDTO>  listaCli
         tabelaTotalizador.addCell(criarCelulaSemBorda("R$ " + valorTotalPsico,fonteHeaderTotalizador ));
         document.add(tabelaTotalizador);
         
-
+    }// fim do for da lista clinicas
 
     
     document.close();
